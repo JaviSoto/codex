@@ -368,6 +368,7 @@ impl BottomPane {
         }) {
             if !keep_view {
                 self.view_stack.pop();
+                self.on_active_view_complete();
             }
             self.request_redraw();
             return handled;
