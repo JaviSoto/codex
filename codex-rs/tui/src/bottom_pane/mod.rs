@@ -361,15 +361,18 @@ impl BottomPane {
         &mut self,
         decision: codex_core::protocol::ReviewDecision,
     ) -> bool {
-        let mut handled = false;
-        if let Some(mut view) = self.active_view.take() {
-            handled = view.try_external_approval(decision);
-            if !view.is_complete() {
-                self.active_view = Some(view);
+        if let Some((handled, keep_view)) = self.view_stack.last_mut().map(|view| {
+            let handled = view.try_external_approval(decision);
+            let keep_view = !view.is_complete();
+            (handled, keep_view)
+        }) {
+            if !keep_view {
+                self.view_stack.pop();
             }
             self.request_redraw();
+            return handled;
         }
-        handled
+        false
     }
 
     pub(crate) fn composer_is_empty(&self) -> bool {
